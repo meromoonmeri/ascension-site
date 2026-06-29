@@ -1,0 +1,203 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  discordId     String   @unique
+  username      String
+  displayName   String?
+  avatar        String?
+  banner        String?
+  accentColor   String?
+  discriminator String?
+  email         String?
+  rpName        String?   @map("rp_name")
+  level         Int      @default(1)
+  xp            Int      @default(0)
+  balance       Int      @default(0)
+  faction       String?
+  race          String?
+  class         String?   @map("class_name")
+  rank          String   @default("F")
+  tier          String   @default("Aspirant")
+  title         String?
+  element       String?
+  description   String?
+  playtime      Int      @default(0)
+  joinedAt      DateTime @default(now()) @map("joined_at")
+  updatedAt     DateTime @updatedAt
+  accounts      Account[]
+  stats         PlayerStat[]
+  techniques    PlayerTechnique[]
+  artifacts     PlayerArtifact[]
+  summons       PlayerSummon[]
+  companions    PlayerCompanion[]
+  achievements  PlayerAchievement[]
+  discoveries   BestiaryDiscovery[]
+  questProgress QuestProgress[]
+  dungeonClears DungeonClear[]
+  bossKills     BossKill[]
+  badges        UserBadge[]
+  titles        UserTitle[]
+  relations     Relation[]
+  relationsInit Relation[] @relation("Initiator")
+}
+
+model Account {
+  id        String   @id @default(cuid())
+  userId    String
+  provider  String
+  providerId String  @map("provider_id")
+  accessToken String? @map("access_token")
+  refreshToken String? @map("refresh_token")
+  expiresAt  DateTime? @map("expires_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([provider, providerId])
+}
+
+model PlayerStat {
+  id     String @id @default(cuid())
+  userId String @map("user_id")
+  key    String
+  value  Int    @default(0)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, key])
+}
+
+model PlayerTechnique {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  techniqueId String @map("technique_id")
+  name      String
+  rank      String   @default("F")
+  unlockedAt DateTime @default(now()) @map("unlocked_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PlayerArtifact {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  artifactId String @map("artifact_id")
+  name      String
+  rarity    String?
+  obtainedAt DateTime @default(now()) @map("obtained_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PlayerSummon {
+  id       String   @id @default(cuid())
+  userId   String   @map("user_id")
+  summonId String   @map("summon_id")
+  name     String
+  tier     String?
+  obtainedAt DateTime @default(now()) @map("obtained_at")
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PlayerCompanion {
+  id       String   @id @default(cuid())
+  userId   String   @map("user_id")
+  name     String
+  species  String?
+  level    Int      @default(1)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PlayerAchievement {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  achievementId String @map("achievement_id")
+  name        String
+  description String?
+  unlockedAt  DateTime @default(now()) @map("unlocked_at")
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, achievementId])
+}
+
+model BestiaryDiscovery {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  creatureId String @map("creature_id")
+  discoveredAt DateTime @default(now()) @map("discovered_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, creatureId])
+}
+
+model QuestProgress {
+  id       String   @id @default(cuid())
+  userId   String   @map("user_id")
+  questId  String   @map("quest_id")
+  progress Int      @default(0)
+  status   String   @default("active")
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, questId])
+}
+
+model DungeonClear {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  dungeonId String   @map("dungeon_id")
+  clearedAt DateTime @default(now()) @map("cleared_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model BossKill {
+  id       String   @id @default(cuid())
+  userId   String   @map("user_id")
+  bossId   String   @map("boss_id")
+  kills    Int      @default(1)
+  firstAt  DateTime @default(now()) @map("first_at")
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, bossId])
+}
+
+model UserBadge {
+  id      String @id @default(cuid())
+  userId  String @map("user_id")
+  badgeId String @map("badge_id")
+  name    String
+  icon    String?
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, badgeId])
+}
+
+model UserTitle {
+  id     String @id @default(cuid())
+  userId String @map("user_id")
+  title  String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, title])
+}
+
+model Relation {
+  id          String   @id @default(cuid())
+  initiatorId String   @map("initiator_id")
+  targetId    String   @map("target_id")
+  type        String   @default("ally")
+  initiator   User     @relation("Initiator", fields: [initiatorId], references: [id], onDelete: Cascade)
+  target      User     @relation(fields: [targetId], references: [id], onDelete: Cascade)
+  @@unique([initiatorId, targetId])
+}
+
+model Event {
+  id        String   @id @default(cuid())
+  name      String
+  type      String
+  status    String   @default("active")
+  startsAt  DateTime @default(now()) @map("starts_at")
+  endsAt    DateTime? @map("ends_at")
+  data      String?
+}
+
+model Guild {
+  id        String   @id @default(cuid())
+  name      String
+  leaderId  String?  @map("leader_id")
+  createdAt DateTime @default(now()) @map("created_at")
+}
