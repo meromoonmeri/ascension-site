@@ -1,0 +1,55 @@
+# fly.toml — Ascension RPG
+app = "ascension-rp"
+primary_region = "cdg"   # Paris (closest to Lyon)
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT            = "8080"
+  NODE_ENV        = "production"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+# Secrets à définir via `fly secrets set` :
+#   DISCORD_CLIENT_ID
+#   DISCORD_CLIENT_SECRET
+#   DISCORD_REDIRECT_URI
+#   NEXTAUTH_SECRET
+#   NEXT_PUBLIC_BASE_URL
+
+[[services]]
+  internal_port = 8080
+  protocol      = "tcp"
+  auto_stop_machines  = true
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[services.ports]]
+    force_https = true
+    handlers    = ["http"]
+    port        = 80
+
+  [[services.ports]]
+    handlers = ["tls", "http"]
+    port     = 443
+
+  [services.concurrency]
+    type       = "connections"
+    hard_limit = 100
+    soft_limit = 80
+
+  [[services.http_checks]]
+    interval = "15s"
+    timeout  = "5s"
+    grace_period = "30s"
+    method   = "GET"
+    path     = "/api"
+
+[mounts]
+  source      = "ascension_data"
+  destination = "/data"
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus     = 1
+  memory   = "512mb"

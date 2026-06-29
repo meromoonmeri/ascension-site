@@ -1,0 +1,14 @@
+node_modules
+.next
+.git
+*.tar
+upload/
+tool-results/
+db/
+*.db
+.env
+*.log
+.DS_Store
+Thumbs.db
+README.md
+deploy.sh
